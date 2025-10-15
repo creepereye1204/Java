@@ -37,12 +37,44 @@ make run
     - User Name: `sa`
     - Password: (비워두기)
 
-### 성능 테스트
+### 성능 테스트 (간단)
 
-`k6`가 설치되어 있는지 확인 후, 다음 명령어를 실행합니다.
+`k6`가 로컬에 설치되어 있는 경우, 간단한 부하 테스트를 실행할 수 있습니다.
 
 ```bash
 make test
+```
+
+### 성능 테스트 시각화 (Docker 사용)
+
+`k6` 테스트 결과를 실시간으로 시각화하기 위해 InfluxDB와 Grafana를 사용하는 고급 워크플로우입니다. 이 방법을 사용하려면 시스템에 `Docker`와 `Docker Compose`가 설치되어 있어야 합니다.
+
+**1. 인프라 실행**
+
+다음 명령어로 InfluxDB와 Grafana 컨테이너를 시작합니다.
+
+```bash
+make infra-up
+```
+
+**2. 테스트 실행**
+
+애플리케이션이 실행 중인 상태(`make run`)에서 다음 명령어를 실행하여 `k6` 테스트를 수행하고 결과를 InfluxDB에 저장합니다.
+
+```bash
+make test-visual
+```
+
+**3. Grafana 대시보드 확인**
+
+웹 브라우저에서 [http://localhost:3000](http://localhost:3000)으로 접속하여 Grafana 대시보드를 엽니다. `k6` 테스트 결과가 실시간으로 시각화되어 나타납니다.
+
+**4. 인프라 종료**
+
+테스트가 끝나면 다음 명령어로 관련 컨테이너를 모두 중지하고 삭제합니다.
+
+```bash
+make infra-down
 ```
 
 
