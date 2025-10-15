@@ -1,0 +1,14 @@
+```mermaid
+graph TD
+    subgraph "Client"
+        UserClient[Client]
+    end
+
+    subgraph "Application"
+        Controller[PostController] --> Service[PostService]
+        Service --> Repository[PostRepository]
+        Repository --> DB[(H2 Database)]
+    end
+
+    UserClient -- HTTP Request --> Controller
+```

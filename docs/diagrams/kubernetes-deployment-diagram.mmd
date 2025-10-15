@@ -1,0 +1,18 @@
+```mermaid
+graph TD
+    subgraph "Internet"
+        User[User]
+    end
+
+    subgraph "Kubernetes Cluster"
+        LB[LoadBalancer Service] --> Pod1[Pod: bulletin-board]
+        LB --> Pod2[Pod: bulletin-board]
+        
+        subgraph "Deployment"
+            Pod1 --> AppContainer[Container: bulletin-board]
+            Pod2 --> AppContainer
+        end
+    end
+
+    User -- HTTPS --> LB
+```

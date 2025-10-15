@@ -12,6 +12,21 @@
 - Lombok
 - SpringDoc OpenAPI (Swagger UI)
 
+## 아키텍처 다이어그램
+
+### 컴포넌트 다이어그램
+
+![Component Diagram](https://mermaid.ink/img/Z3JhcGggVEQKICAgIHN1YmdyYXBoICJDbGllbnQiCiAgICAgICAgVXNlckNsaWVudFtDbGllbnRdCiAgICBlbmQKCiAgICBzdWJncmFwaCAiQXBwbGljYXRpb24iCiAgICAgICAgQ29udHJvbGxlcltQb3N0Q29udHJvbGxlcl0gLS0+IFNlcnZpY2VbUG9zdFNlcnZpY2VdCiAgICAgICAgU2VydmljZSAtLT4gUmVwb3NpdG9yeVtQb3N0UmVwb3NpdG9yeV0KICAgICAgICBSZXBvc2l0b3J5IC0tPiBEQlsoSDIgRGF0YWJhc2UpXQogICAgZW5kCgogICAgVXNlckNsaWVudCAtLSBIVFRQIFJlcXVlc3QgLS0+IENvbnRyb2xsZXIK)
+
+### `createPost` 시퀀스 다이어그램
+
+![Create Post Sequence Diagram](https://mermaid.ink/img/c2VxdWVuY2VEaWFncmFtCiAgICBwYXJ0aWNpcGFudCBDbGllbnQKICAgIHBhcnRpY2lwYW50IFBvc3RDb250cm9sbGVyCiAgICBwYXJ0aWNpcGFudCBQb3N0U2VydmljZQogICAgcGFydGljaXBhbnQgUG9zdFJlcG9zaXRvcnkKCiAgICBDbGllbnQtPj5Qb3N0Q29udHJvbGxlcjogUE9TVCAvYXBpL3Bvc3RzIChQb3N0UmVxdWVzdER0bykKICAgIFBvc3RDb250cm9sbGVyLT4+UG9zdFNlcnZpY2U6IGNyZWF0ZVBvc3QocmVxdWVzdER0bykKICAgIFBvc3RTZXJ2aWNlLT4+UG9zdFJlcG9zaXRvcnk6IHNhdmUocG9zdCkKICAgIFBvc3RSZXBvc2l0b3J5LS0+PlBvc3RTZXJ2aWNlOiBzYXZlZFBvc3QKICAgIFBvc3RTZXJ2aWNlLS0+PlBvc3RDb250cm9sbGVyOiBQb3N0UmVzcG9uc2VEdG8KICAgIFBvc3RDb250cm9sbGVyLS0+PkNsaWVudDogMjAxIENyZWF0ZWQgKFBvc3RSZXNwb25zZUR0bykK)
+
+### Kubernetes 배포 다이어그램
+
+![Kubernetes Deployment Diagram](https://mermaid.ink/img/Z3JhcGggVEQKICAgIHN1YmdyYXBoICJJbnRlcm5ldCIKICAgICAgICBVc2VyW1VzZXJdCiAgICBlbmQKCiAgICBzdWJncmFwaCAiS3ViZXJuZXRlcyBDbHVzdGVyIgogICAgICAgIExCW0xvYWRCYWxhbmNlciBTZXJ2aWNlXSAtLT4gUG9kMVtQb2Q6IGJ1bGxldGluLWJvYXJkXQogICAgICAgIExCIC0tPiBQb2QyW1BvZDogYnVsbGV0aW4tYm9hcmRdCiAgICAgICAgCiAgICAgICAgc3ViZ3JhcGggIkRlcGxveW1lbnQiCiAgICAgICAgICAgIFBvZDEgLS0+IEFwcENvbnRhaW5lcltDb250YWluZXI6IGJ1bGxldGluLWJvYXJkXQogICAgICAgICAgICBQb2QyIC0tPiBBcHBDb250YWluZXIKICAgICAgICBlbmQKICAgIGVuZAoKICAgIFVzZXIgLS0gSFRUUFMgLS0+IExCCg==)
+
+
 ## 사용법 (Makefile)
 
 이 프로젝트는 `Makefile`을 포함하여 일반적인 작업을 간소화합니다.
@@ -77,4 +92,74 @@ make test-visual
 make infra-down
 ```
 
+## Kubernetes 배포
 
+애플리케이션을 쿠버네티스에 배포할 수 있습니다.
+
+**1. Docker 이미지 빌드**
+
+다음 명령어를 사용하여 Docker 이미지를 빌드합니다.
+
+```bash
+docker build -t your-registry/bulletin-board:latest .
+```
+
+`your-registry`를 실제 사용하시는 컨테이너 레지스트리 주소로 변경해주세요.
+
+**2. Docker 이미지 푸시**
+
+빌드한 이미지를 컨테이너 레지스트리에 푸시합니다.
+
+```bash
+docker push your-registry/bulletin-board:latest
+```
+
+**3. Kubernetes 매니페스트 수정**
+
+`k8s/deployment.yaml` 파일을 열어 `image` 필드를 방금 푸시한 이미지 주소로 수정합니다.
+
+```yaml
+      containers:
+      - name: bulletin-board
+        image: your-registry/bulletin-board:latest # 이 부분을 수정합니다.
+        ports:
+        - containerPort: 8080
+```
+
+**4. Kubernetes에 배포**
+
+다음 명령어를 사용하여 쿠버네티스에 애플리케이션을 배포합니다.
+
+```bash
+kubectl apply -f k8s/
+```
+
+배포가 완료되면 `kubectl get services` 명령어로 `bulletin-board-service`의 외부 IP를 확인하여 접속할 수 있습니다.
+
+### 로컬 테스트 (Minikube)
+
+Minikube를 사용하는 경우, 이미지를 레지스트리에 푸시할 필요 없이 로컬 이미지를 바로 사용할 수 있습니다.
+
+**1. Minikube Docker 데몬 환경 설정**
+
+```bash
+eval $(minikube docker-env)
+```
+
+**2. Docker 이미지 빌드**
+
+레지스트리 주소 없이 이미지를 빌드합니다.
+
+```bash
+docker build -t bulletin-board:latest .
+```
+
+**3. `deployment.yaml` 이미지 설정**
+
+`k8s/deployment.yaml` 파일의 `image`가 `bulletin-board:latest`로 되어 있는지, `imagePullPolicy`가 `IfNotPresent` 또는 `Never`로 설정되어 있는지 확인합니다. (`IfNotPresent`가 기본값입니다.)
+
+**4. 배포**
+
+```bash
+kubectl apply -f k8s/
+```

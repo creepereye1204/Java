@@ -1,0 +1,14 @@
+```mermaid
+sequenceDiagram
+    participant Client
+    participant PostController
+    participant PostService
+    participant PostRepository
+
+    Client->>PostController: POST /api/posts (PostRequestDto)
+    PostController->>PostService: createPost(requestDto)
+    PostService->>PostRepository: save(post)
+    PostRepository-->>PostService: savedPost
+    PostService-->>PostController: PostResponseDto
+    PostController-->>Client: 201 Created (PostResponseDto)
+```

@@ -1,0 +1,23 @@
+# Please build and push the docker image to your preferred container registry
+# and replace 'bulletin-board:latest' with your image name.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bulletin-board-deployment
+  labels:
+    app: bulletin-board
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bulletin-board
+  template:
+    metadata:
+      labels:
+        app: bulletin-board
+    spec:
+      containers:
+      - name: bulletin-board
+        image: bulletin-board:latest
+        ports:
+        - containerPort: 8080
